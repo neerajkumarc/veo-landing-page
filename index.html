@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VEO X-1 | Engineering Perfection</title>
+
+    <!-- CSS Framework & Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Animation & Smooth Scroll Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+    <style>
+      :root {
+        --bg: #f8f8f8;
+        --black: #0a0a0a;
+        --gray: #6e6e73;
+      }
+
+      html.lenis,
+      html.lenis body {
+        height: auto;
+      }
+
+      .lenis.lenis-smooth {
+        scroll-behavior: auto !important;
+      }
+
+      .lenis.lenis-smooth [data-lenis-prevent] {
+        overscroll-behavior: contain;
+      }
+
+      body {
+        background-color: var(--bg);
+        color: var(--black);
+        font-family: "Inter", sans-serif;
+        overflow-x: hidden;
+        width: 100%;
+      }
+
+      h1,
+      h2,
+      h3,
+      .syne {
+        font-family: "Syne", sans-serif;
+      }
+
+      canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100dvh;
+        z-index: 1;
+        mix-blend-mode: multiply; /* Keeps white background transparent */
+        pointer-events: none;
+      }
+
+      nav {
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        background: rgba(255, 255, 255, 0.6);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+      }
+
+      /* Mobile Menu Styles */
+      .mobile-menu {
+        clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+        transition: clip-path 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .mobile-menu.active {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      }
+
+      /* Scrollytelling Sections */
+      .section-container {
+        position: relative;
+        z-index: 10;
+        height: 100dvh;
+        width: 100%;
+        display: flex;
+        padding: 0 6vw;
+        pointer-events: none;
+      }
+
+      .pos-top-center {
+        align-items: flex-start;
+        justify-content: center;
+        text-align: center;
+        padding-top: 15vh;
+      }
+
+      .pos-bottom-left {
+        align-items: flex-end;
+        justify-content: flex-start;
+        text-align: left;
+        padding-bottom: 15vh;
+      }
+
+      .fade-content {
+        opacity: 0;
+        transform: translateY(20px);
+        pointer-events: auto;
+        max-width: 450px;
+      }
+
+      /* Specific Tweaks for Mobile Text Legibility against Image */
+      @media (max-width: 768px) {
+        .pos-top-center {
+          padding-top: 20dvh;
+          align-items: flex-start; /* Move text up to avoid overlapping centered image */
+        }
+        .pos-bottom-left {
+          padding-bottom: 10dvh;
+          justify-content: center;
+          text-align: center;
+          align-items: flex-end;
+        }
+        .fade-content {
+          width: 100%;
+          max-width: 100%;
+          /* Add subtle backing for text readability if needed */
+          text-shadow: 0 2px 20px rgba(255, 255, 255, 0.9);
+        }
+      }
+
+      .static-section {
+        position: relative;
+        z-index: 20;
+        background: var(--bg);
+        padding: 120px 6vw;
+      }
+
+      @media (max-width: 768px) {
+        .static-section {
+          padding: 80px 5vw;
+        }
+      }
+
+      .btn-premium {
+        background: var(--black);
+        color: white;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .btn-premium:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .spec-line {
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        padding: 24px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+
+      @media (max-width: 640px) {
+        .spec-line {
+          flex-direction: column;
+          align-items: flex-start;
+          padding: 16px 0;
+          gap: 4px;
+        }
+      }
+
+      /* Hamburger Icon Animation */
+      .burger-line {
+        transition: all 0.3s ease;
+      }
+      .menu-open .line-1 {
+        transform: rotate(45deg) translate(5px, 5px);
+      }
+      .menu-open .line-2 {
+        opacity: 0;
+      }
+      .menu-open .line-3 {
+        transform: rotate(-45deg) translate(5px, -5px);
+      }
+
+      #loader {
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body class="antialiased">
+    <!-- Loader -->
+    <div
+      id="loader"
+      class="fixed inset-0 z-[100] flex flex-col items-center justify-center"
+    >
+      <div
+        class="mb-3 text-[9px] tracking-[0.8em] font-bold opacity-30 uppercase"
+      >
+        System Warmup
+      </div>
+      <div class="w-32 h-[1px] bg-black/5 relative overflow-hidden">
+        <div id="progress-bar" class="absolute inset-0 bg-black w-0"></div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Overlay -->
+    <div
+      id="mobile-nav"
+      class="mobile-menu fixed inset-0 z-[55] bg-white/95 backdrop-blur-xl flex flex-col justify-center items-center"
+    >
+      <div class="flex flex-col gap-8 text-center">
+        <a
+          href="#specs"
+          class="mobile-link text-3xl font-bold tracking-tighter uppercase syne overflow-hidden"
+          ><span class="block translate-y-10 transition-transform duration-500"
+            >Specs</span
+          ></a
+        >
+        <a
+          href="#gallery"
+          class="mobile-link text-3xl font-bold tracking-tighter uppercase syne overflow-hidden"
+          ><span
+            class="block translate-y-10 transition-transform duration-500 delay-75"
+            >Gallery</span
+          ></a
+        >
+        <a
+          href="#"
+          class="mobile-link text-3xl font-bold tracking-tighter uppercase syne overflow-hidden"
+          ><span
+            class="block translate-y-10 transition-transform duration-500 delay-100"
+            >Support</span
+          ></a
+        >
+        <div class="overflow-hidden mt-4">
+          <button
+            class="mobile-link btn-premium px-8 py-4 text-xs font-bold uppercase tracking-widest rounded-full translate-y-20 transition-transform duration-500 delay-150"
+          >
+            Reserve Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav
+      class="fixed top-0 left-0 w-full z-[60] px-4 md:px-8 py-4 md:py-5 flex justify-between items-center transition-transform duration-500"
+      id="navbar"
+    >
+      <div class="flex items-center gap-2 md:gap-3 z-[60]">
+        <div class="w-3 md:w-4 h-[1px] bg-black"></div>
+        <a
+          href="#"
+          class="syne font-extrabold text-xs md:text-sm tracking-widest uppercase relative z-[60]"
+          >VEO <span class="font-light opacity-40">X-1</span></a
+        >
+      </div>
+
+      <!-- Desktop Menu -->
+      <div
+        class="hidden md:flex items-center gap-12 text-[9px] font-bold tracking-[0.3em] uppercase"
+      >
+        <a href="#specs" class="hover:opacity-40 transition-opacity">Specs</a>
+        <a href="#gallery" class="hover:opacity-40 transition-opacity"
+          >Gallery</a
+        >
+        <a href="#" class="hover:opacity-40 transition-opacity">Support</a>
+      </div>
+
+      <!-- Right Side Actions -->
+      <div class="flex items-center gap-4">
+        <button
+          class="hidden md:block btn-premium px-5 py-2.5 md:px-7 text-[8px] md:text-[9px] font-bold uppercase tracking-[0.2em] rounded-full"
+        >
+          Reserve
+        </button>
+
+        <!-- Hamburger Button -->
+        <button
+          id="menu-btn"
+          class="md:hidden w-8 h-8 flex flex-col justify-center items-end gap-1.5 z-[60] relative group"
+        >
+          <span
+            class="burger-line line-1 w-6 h-[1.5px] bg-black block origin-center"
+          ></span>
+          <span
+            class="burger-line line-2 w-4 h-[1.5px] bg-black block transition-all group-hover:w-6"
+          ></span>
+          <span
+            class="burger-line line-3 w-6 h-[1.5px] bg-black block origin-center"
+          ></span>
+        </button>
+      </div>
+    </nav>
+
+    <canvas id="drone-canvas"></canvas>
+
+    <!-- 1. SCROLLYTELLING WRAPPER -->
+    <main id="scroll-wrapper" style="background-color: #cdd5dc">
+      <section class="section-container pos-top-center">
+        <div class="fade-content">
+          <span
+            class="text-[8px] md:text-[10px] font-bold tracking-[0.6em] md:tracking-[1em] uppercase opacity-40 mb-3 md:mb-5 block text-center"
+            >Precision Instrumentation</span
+          >
+          <h1
+            class="text-[13vw] md:text-[9.5rem] font-extrabold leading-[0.85] tracking-tighter uppercase text-center"
+          >
+            VEO<span
+              class="opacity-20 italic text-[3vw] md:text-[20px] tracking-widest ml-1"
+              >X-1</span
+            >
+          </h1>
+        </div>
+      </section>
+
+      <section class="section-container pos-bottom-left">
+        <div class="fade-content">
+          <div
+            class="w-8 md:w-12 h-[1px] bg-black/20 mb-4 md:mb-6 mx-auto md:mx-0"
+          ></div>
+          <h2
+            class="text-4xl md:text-6xl font-bold tracking-tighter uppercase mb-3 md:mb-4"
+          >
+            60MP <span class="opacity-20">Raw</span>
+          </h2>
+          <p
+            class="text-[11px] md:text-[11px] font-medium leading-loose text-gray-500 uppercase tracking-[0.15em] md:tracking-[0.2em] max-w-full md:max-w-full"
+          >
+            Hyper-aspherical optics paired with a 1-inch CMOS sensor. Capture
+            the world in architectural detail.
+          </p>
+        </div>
+      </section>
+
+      <section class="section-container pos-bottom-left">
+        <div class="fade-content">
+          <div
+            class="w-8 md:w-12 h-[1px] bg-black/20 mb-4 md:mb-6 mx-auto md:mx-0"
+          ></div>
+          <h2
+            class="text-4xl md:text-6xl font-bold tracking-tighter uppercase mb-3 md:mb-4"
+          >
+            Neural<br /><span class="opacity-20">Drive</span>
+          </h2>
+          <p
+            class="text-[11px] md:text-[10px] font-medium leading-loose text-gray-500 uppercase tracking-[0.15em] md:tracking-[0.2em] max-w-full md:max-w-full"
+          >
+            Omnidirectional obstacle avoidance powered by the V-Core AI. Safety
+            is no longer a manual process.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 2. STATIC CONTENT SECTIONS -->
+    <div class="static-wrapper relative bg-[#f8f8f8]">
+      <!-- Technical Specifications -->
+      <section id="specs" class="static-section border-t border-black/5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-20">
+          <div>
+            <span
+              class="text-[10px] font-bold tracking-[0.4em] uppercase opacity-30 mb-4 block"
+              >Tech Specs</span
+            >
+            <h2
+              class="text-4xl md:text-5xl font-bold tracking-tighter uppercase mb-4 md:mb-12"
+            >
+              The Anatomy of <br class="hidden md:block" />Flight Logic
+            </h2>
+            <p class="md:hidden text-xs text-gray-500 leading-relaxed mb-8">
+              Built from a magnesium alloy monocoque, the X-1 redefines
+              structural integrity.
+            </p>
+          </div>
+          <div class="space-y-2">
+            <div class="spec-line">
+              <span
+                class="text-[10px] md:text-[11px] uppercase tracking-widest font-bold opacity-40"
+                >Propulsion</span
+              >
+              <span class="text-xs md:text-sm font-medium"
+                >Brushless Direct Drive / 125 kmh</span
+              >
+            </div>
+            <div class="spec-line">
+              <span
+                class="text-[10px] md:text-[11px] uppercase tracking-widest font-bold opacity-40"
+                >Optical System</span
+              >
+              <span class="text-xs md:text-sm font-medium"
+                >f/1.8 Hyper-Aspherical Lens</span
+              >
+            </div>
+            <div class="spec-line">
+              <span
+                class="text-[10px] md:text-[11px] uppercase tracking-widest font-bold opacity-40"
+                >Transmission</span
+              >
+              <span class="text-xs md:text-sm font-medium"
+                >OcuSync 4.0 / 15km Range</span
+              >
+            </div>
+            <div class="spec-line">
+              <span
+                class="text-[10px] md:text-[11px] uppercase tracking-widest font-bold opacity-40"
+                >Weight</span
+              >
+              <span class="text-xs md:text-sm font-medium"
+                >248.5g (Magnesium Alloy)</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gallery Section -->
+      <section id="gallery" class="static-section bg-white">
+        <div class="text-center mb-10 md:mb-20">
+          <span
+            class="text-[10px] font-bold tracking-[0.4em] uppercase opacity-30 mb-4 block"
+            >Shot on VEO X-1</span
+          >
+          <h2 class="text-4xl md:text-5xl font-bold tracking-tighter uppercase">
+            Pure Perspectives
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
+          <div class="aspect-[4/5] bg-gray-100 overflow-hidden">
+            <video
+              src="videos/1.mp4"
+              class="w-full h-full object-cover"
+              alt="Aerial Shot"
+              autoplay
+              loop
+              muted
+              playsinline
+            ></video>
+          </div>
+          <div class="aspect-[4/5] bg-gray-100 overflow-hidden">
+            <video
+              src="videos/2.mp4"
+              class="w-full h-full object-cover"
+              alt="Aerial Shot"
+              autoplay
+              loop
+              muted
+              playsinline
+            ></video>
+          </div>
+          <div class="aspect-[4/5] bg-gray-100 overflow-hidden">
+            <video
+              src="videos/3.mp4"
+              class="w-full h-full object-cover"
+              alt="Aerial Shot"
+              autoplay
+              loop
+              muted
+              playsinline
+            ></video>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA Section -->
+      <section
+        class="static-section min-h-[50vh] md:min-h-[80vh] flex flex-col items-center justify-center text-center"
+      >
+        <h2
+          class="text-[12vw] md:text-[10rem] font-extrabold tracking-tighter uppercase leading-[0.9] mb-6 md:mb-12 px-4"
+        >
+          UPGRADE <br />
+          <span class="opacity-10 italic">REALITY</span>
+        </h2>
+        <button
+          class="btn-premium px-10 md:px-20 py-4 md:py-8 text-[10px] md:text-[12px] font-bold uppercase tracking-[0.3em] md:tracking-[0.5em] rounded-full"
+        >
+          Order Your VEO X-1
+        </button>
+      </section>
+
+      <!-- Footer -->
+      <footer
+        class="bg-white pt-16 md:pt-32 pb-8 md:pb-12 px-5 md:px-8 border-t border-black/5"
+      >
+        <div
+          class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-16 md:mb-32"
+        >
+          <div>
+            <h4
+              class="text-[10px] font-bold uppercase tracking-widest opacity-30 mb-6 md:mb-8"
+            >
+              Navigation
+            </h4>
+            <ul class="space-y-3 md:space-y-4 text-xs font-medium">
+              <li>
+                <a href="#" class="hover:opacity-40 transition-opacity"
+                  >Technical Specs</a
+                >
+              </li>
+              <li>
+                <a href="#" class="hover:opacity-40 transition-opacity"
+                  >Imaging Pipeline</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4
+              class="text-[10px] font-bold uppercase tracking-widest opacity-30 mb-6 md:mb-8"
+            >
+              Social
+            </h4>
+            <ul class="space-y-3 md:space-y-4 text-xs font-medium">
+              <li>
+                <a href="#" class="hover:opacity-40 transition-opacity"
+                  >Instagram</a
+                >
+              </li>
+              <li>
+                <a href="#" class="hover:opacity-40 transition-opacity"
+                  >X / Twitter</a
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div
+          class="flex flex-col md:flex-row justify-between items-center md:items-end gap-8 border-t border-black/5 pt-8 md:pt-12"
+        >
+          <div
+            class="text-[9px] font-bold tracking-widest opacity-30 uppercase text-center md:text-left order-2 md:order-1"
+          >
+            © 2026 VEO SYSTEMS.
+          </div>
+          <div
+            class="syne font-extrabold text-center text-[15vw] md:text-[12rem] tracking-tighter uppercase opacity-[0.03] leading-none select-none pointer-events-none order-1 md:order-2"
+          >
+            VEO X-1
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      // 1. Initialize Lenis Smooth Scroll
+      const lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        direction: "vertical",
+        smooth: true,
+      });
+
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add((time) => {
+        lenis.raf(time * 1000);
+      });
+      gsap.ticker.lagSmoothing(0);
+
+      // 2. Menu Logic
+      const menuBtn = document.getElementById("menu-btn");
+      const mobileNav = document.getElementById("mobile-nav");
+      const mobileLinks = document.querySelectorAll(".mobile-link span");
+      const mobileBtn = document.querySelector(".mobile-link button");
+      let isMenuOpen = false;
+
+      menuBtn.addEventListener("click", () => {
+        isMenuOpen = !isMenuOpen;
+
+        if (isMenuOpen) {
+          menuBtn.classList.add("menu-open");
+          mobileNav.classList.add("active");
+          // Animate Links In
+          mobileLinks.forEach((span) =>
+            span.classList.remove("translate-y-10"),
+          );
+          if (mobileBtn) mobileBtn.classList.remove("translate-y-20");
+        } else {
+          menuBtn.classList.remove("menu-open");
+          mobileNav.classList.remove("active");
+          // Reset Links
+          mobileLinks.forEach((span) => span.classList.add("translate-y-10"));
+          if (mobileBtn) mobileBtn.classList.add("translate-y-20");
+        }
+      });
+
+      // Close menu when clicking a link
+      document.querySelectorAll(".mobile-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          isMenuOpen = false;
+          menuBtn.classList.remove("menu-open");
+          mobileNav.classList.remove("active");
+          mobileLinks.forEach((span) => span.classList.add("translate-y-10"));
+        });
+      });
+
+      // 3. Setup Canvas & Animation
+      gsap.registerPlugin(ScrollTrigger);
+
+      const canvas = document.getElementById("drone-canvas");
+      const context = canvas.getContext("2d");
+      const frameCount = 40;
+      const currentFrame = (index) =>
+        `./images/ezgif-frame-${(index + 1).toString().padStart(3, "0")}.jpg`;
+
+      const images = [];
+      const drone = { frame: 0 };
+      let imagesLoaded = 0;
+      let hasStarted = false;
+
+      for (let i = 0; i < frameCount; i++) {
+        const img = new Image();
+        img.src = currentFrame(i);
+        img.onload = img.onerror = () => {
+          imagesLoaded++;
+          let p = (imagesLoaded / frameCount) * 100;
+          gsap.to("#progress-bar", { width: p + "%", duration: 0.1 });
+          if (imagesLoaded === frameCount && !hasStarted) init();
+        };
+        images.push(img);
+      }
+
+      function init() {
+        hasStarted = true;
+
+        const loaderTimeline = gsap.timeline();
+        loaderTimeline.to("#loader", {
+          opacity: 0,
+          duration: 0.8,
+          ease: "power2.inOut",
+          onComplete: () =>
+            (document.getElementById("loader").style.display = "none"),
+        });
+
+        resize();
+        window.addEventListener("resize", resize);
+
+        let mm = gsap.matchMedia();
+
+        mm.add(
+          {
+            isDesktop: "(min-width: 800px)",
+            isMobile: "(max-width: 799px)",
+          },
+          (context) => {
+            let { isDesktop, isMobile } = context.conditions;
+
+            gsap.to(drone, {
+              frame: frameCount - 1,
+              snap: "frame",
+              ease: "none",
+              scrollTrigger: {
+                trigger: "#scroll-wrapper",
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 0.5,
+              },
+              onUpdate: render,
+            });
+
+            gsap.utils.toArray(".section-container").forEach((section, i) => {
+              const content = section.querySelector(".fade-content");
+              ScrollTrigger.create({
+                trigger: section,
+                start: "top top",
+                end: isMobile ? "+=60%" : "bottom top",
+                pin: true,
+                pinSpacing: false,
+                scrub: true,
+                animation: gsap
+                  .timeline()
+                  .fromTo(
+                    content,
+                    { opacity: 0, y: 40, filter: "blur(10px)" },
+                    {
+                      opacity: 1,
+                      y: 0,
+                      filter: "blur(0px)",
+                      duration: 1,
+                      ease: "power2.out",
+                    },
+                  )
+                  .to(
+                    content,
+                    {
+                      opacity: 0,
+                      y: -40,
+                      filter: "blur(10px)",
+                      duration: 1,
+                      ease: "power2.in",
+                    },
+                    "+=1.5",
+                  ),
+              });
+            });
+          },
+        );
+
+        gsap.to(canvas, {
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".static-wrapper",
+            start: "top 90%",
+            end: "top 20%",
+            scrub: true,
+          },
+        });
+
+        render();
+      }
+
+      // MODIFIED RENDER FUNCTION
+      function render() {
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        const img = images[drone.frame];
+        if (!img) return;
+
+        const canvasAspect = canvas.width / canvas.height;
+        const imgAspect = img.width / img.height;
+        let drawWidth, drawHeight, offsetX, offsetY;
+
+        // Check if device is mobile (width < 768px)
+        const isMobile = window.innerWidth < 768;
+
+        if (isMobile) {
+          // MOBILE LOGIC: Fit Width (Contain)
+          // We set the width to the canvas width, and scale height proportionally
+          drawWidth = canvas.width;
+          drawHeight = canvas.width / imgAspect;
+
+          // Center it vertically
+          offsetX = 0;
+          offsetY = (canvas.height - drawHeight) / 2;
+        } else {
+          // DESKTOP LOGIC: Cover
+          if (canvasAspect > imgAspect) {
+            drawWidth = canvas.width;
+            drawHeight = canvas.width / imgAspect;
+            offsetX = 0;
+            offsetY = (canvas.height - drawHeight) / 2;
+          } else {
+            drawWidth = canvas.height * imgAspect;
+            drawHeight = canvas.height;
+            offsetX = (canvas.width - drawWidth) / 2;
+            offsetY = 0;
+          }
+        }
+
+        context.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+      }
+
+      function resize() {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        render();
+      }
+    </script>
+  </body>
+</html>
